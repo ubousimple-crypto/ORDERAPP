@@ -55,6 +55,6 @@ export function generateOrderText(order: {
   return orderText;
 }
 
-export function createZaloUrl(orderText: string, phoneNumber: string = "0926686767"): string {
+export function createZaloUrl(orderText: string, phoneNumber: string = "0327207279"): string {
   return `https://zalo.me/${phoneNumber}?text=${encodeURIComponent(orderText)}`;
 }

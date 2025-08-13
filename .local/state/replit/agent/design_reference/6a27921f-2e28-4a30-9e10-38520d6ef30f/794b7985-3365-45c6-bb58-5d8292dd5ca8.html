@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Món Ngon 24h - Đặt món online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#FF6B35',
+                    secondary: '#2C5F41',
+                    accent: '#FFD23F',
+                },
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="font-inter bg-gray-50 text-gray-800">
+    <!-- @COMPONENT: Header [sticky navigation with cart count] -->
+    <header class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-100">
+        <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                    <i class="fas fa-utensils text-white text-sm"></i>
+                </div>
+                <h1 class="text-xl font-bold text-gray-900">Món Ngon 24h</h1>
+            </div>
+            
+            <!-- Cart Button -->
+            <button class="relative bg-primary text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 shadow-md" 
+                    data-event="click:openCart" data-implementation="Show cart modal">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Giỏ hàng</span>
+                <span class="absolute -top-2 -right-2 bg-accent text-gray-900 text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold" 
+                      data-bind="cart.totalItems">3</span>
+            </button>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: SearchAndFilters [search bar and category filters] -->
+    <div class="bg-white px-4 py-4 shadow-sm">
+        <!-- Search Bar -->
+        <div class="relative mb-4">
+            <input type="text" placeholder="Tìm kiếm món ăn..." 
+                   class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent bg-gray-50" 
+                   data-event="input:handleSearch">
+            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex space-x-2 overflow-x-auto pb-2">
+            <!-- @MAP: categories.map(category => ( -->
+            <button class="flex-shrink-0 px-4 py-2 bg-primary text-white rounded-full text-sm font-medium" 
+                    data-event="click:filterByCategory" data-bind="category.active">
+                <span data-bind="category.name">Tất cả</span>
+            </button>
+            <button class="flex-shrink-0 px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" 
+                    data-event="click:filterByCategory">
+                Cơm
+            </button>
+            <button class="flex-shrink-0 px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" 
+                    data-event="click:filterByCategory">
+                Đồ uống
+            </button>
+            <button class="flex-shrink-0 px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" 
+                    data-event="click:filterByCategory">
+                Bánh
+            </button>
+            <button class="flex-shrink-0 px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200" 
+                    data-event="click:filterByCategory">
+                Tráng miệng
+            </button>
+            <!-- @END_MAP )) -->
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SearchAndFilters -->
+
+    <!-- @COMPONENT: MenuList [scrollable list of food items] -->
+    <main class="px-4 py-4 pb-20">
+        <!-- Menu Items Grid -->
+        <!-- @MAP: menuItems.map(item => ( -->
+        <div class="bg-white rounded-xl shadow-sm mb-4 overflow-hidden" data-mock="true">
+            <div class="flex">
+                <!-- Vietnamese style grilled pork with rice and vegetables -->
+                <img src="https://pixabay.com/get/gbb965dabc759d5557e596e552bcd16985bfa6c16ae8f83a9f7099afc6a1ec12295af15d1cbeceb462e14fbec7ecae4e2357714e2f8cd07699bda9da4b17f4e60_1280.jpg" 
+                     alt="Cơm tấm sườn nướng" 
+                     class="w-24 h-24 object-cover" 
+                     data-bind="item.image" />
+                
+                <div class="flex-1 p-4">
+                    <h3 class="font-semibold text-gray-900 mb-1" data-bind="item.name">Cơm tấm sườn nướng</h3>
+                    <p class="text-sm text-gray-600 mb-2 line-clamp-2" data-bind="item.description">Cơm tấm thơm ngon với sườn nướng đặc biệt, chả trứng và nước mắm pha</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-lg font-bold text-primary" data-bind="item.price">65.000đ</span>
+                        <button class="bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center space-x-1" 
+                                data-event="click:addToCart" data-implementation="Open item detail modal">
+                            <i class="fas fa-plus text-xs"></i>
+                            <span>Thêm</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm mb-4 overflow-hidden" data-mock="true">
+            <div class="flex">
+                <!-- Fresh Vietnamese iced coffee with condensed milk -->
+                <img src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&h=600" 
+                     alt="Cà phê sữa đá" 
+                     class="w-24 h-24 object-cover" 
+                     data-bind="item.image" />
+                
+                <div class="flex-1 p-4">
+                    <h3 class="font-semibold text-gray-900 mb-1" data-bind="item.name">Cà phê sữa đá</h3>
+                    <p class="text-sm text-gray-600 mb-2 line-clamp-2" data-bind="item.description">Cà phê phin truyền thống với sữa đặc ngọt thơm, đá mát lạnh</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-lg font-bold text-primary" data-bind="item.price">25.000đ</span>
+                        <button class="bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center space-x-1" 
+                                data-event="click:addToCart">
+                            <i class="fas fa-plus text-xs"></i>
+                            <span>Thêm</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm mb-4 overflow-hidden" data-mock="true">
+            <div class="flex">
+                <!-- Traditional Vietnamese pho noodle soup with beef -->
+                <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&h=600" 
+                     alt="Phở bò tái" 
+                     class="w-24 h-24 object-cover" 
+                     data-bind="item.image" />
+                
+                <div class="flex-1 p-4">
+                    <h3 class="font-semibold text-gray-900 mb-1" data-bind="item.name">Phở bò tái</h3>
+                    <p class="text-sm text-gray-600 mb-2 line-clamp-2" data-bind="item.description">Phở bò truyền thống với thịt bò tái, bánh phở tươi và nước dùng thơm ngon</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-lg font-bold text-primary" data-bind="item.price">55.000đ</span>
+                        <button class="bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center space-x-1" 
+                                data-event="click:addToCart">
+                            <i class="fas fa-plus text-xs"></i>
+                            <span>Thêm</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm mb-4 overflow-hidden" data-mock="true">
+            <div class="flex">
+                <!-- Vietnamese crispy spring rolls with fresh herbs -->
+                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&h=600" 
+                     alt="Chả giò" 
+                     class="w-24 h-24 object-cover" 
+                     data-bind="item.image" />
+                
+                <div class="flex-1 p-4">
+                    <h3 class="font-semibold text-gray-900 mb-1" data-bind="item.name">Chả giò (5 cái)</h3>
+                    <p class="text-sm text-gray-600 mb-2 line-clamp-2" data-bind="item.description">Chả giò giòn tan với nhân thịt heo, tôm và rau thơm, ăn kèm nước mắm chua ngọt</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-lg font-bold text-primary" data-bind="item.price">40.000đ</span>
+                        <button class="bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center space-x-1" 
+                                data-event="click:addToCart">
+                            <i class="fas fa-plus text-xs"></i>
+                            <span>Thêm</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm mb-4 overflow-hidden" data-mock="true">
+            <div class="flex">
+                <!-- Fresh mango sticky rice dessert -->
+                <img src="https://images.unsplash.com/photo-1541529086526-db283c563270?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&h=600" 
+                     alt="Chè xoài dẻo" 
+                     class="w-24 h-24 object-cover" 
+                     data-bind="item.image" />
+                
+                <div class="flex-1 p-4">
+                    <h3 class="font-semibold text-gray-900 mb-1" data-bind="item.name">Chè xoài dẻo</h3>
+                    <p class="text-sm text-gray-600 mb-2 line-clamp-2" data-bind="item.description">Chè ngọt mát với xoài tươi, nước cốt dừa và bánh dẻo thơm ngon</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-lg font-bold text-primary" data-bind="item.price">30.000đ</span>
+                        <button class="bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center space-x-1" 
+                                data-event="click:addToCart">
+                            <i class="fas fa-plus text-xs"></i>
+                            <span>Thêm</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_MAP )) -->
+    </main>
+    <!-- @END_COMPONENT: MenuList -->
+
+    <!-- @COMPONENT: ItemDetailModal [modal for selecting toppings and quantity] -->
+    <div id="itemModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden" data-implementation="Show/hide based on item selection">
+        <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-4">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-900" data-bind="selectedItem.name">Cơm tấm sườn nướng</h2>
+                    <button class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center" 
+                            data-event="click:closeModal">
+                        <i class="fas fa-times text-gray-600"></i>
+                    </button>
+                </div>
+
+                <!-- Item Image -->
+                <!-- Vietnamese style grilled pork with rice and vegetables -->
+                <img src="https://pixabay.com/get/gbb965dabc759d5557e596e552bcd16985bfa6c16ae8f83a9f7099afc6a1ec12295af15d1cbeceb462e14fbec7ecae4e2357714e2f8cd07699bda9da4b17f4e60_1280.jpg" 
+                     alt="Cơm tấm sườn nướng" 
+                     class="w-full h-48 object-cover rounded-xl mb-4" 
+                     data-bind="selectedItem.image" />
+
+                <!-- Item Description -->
+                <p class="text-gray-600 mb-4" data-bind="selectedItem.description">Cơm tấm thơm ngon với sườn nướng đặc biệt, chả trứng và nước mắm pha</p>
+
+                <!-- Base Price -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between">
+                        <span class="text-lg font-semibold">Giá cơ bản</span>
+                        <span class="text-lg font-bold text-primary" data-bind="selectedItem.price">65.000đ</span>
+                    </div>
+                </div>
+
+                <!-- Toppings Section -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-3">Topping (tùy chọn)</h3>
+                    <!-- @MAP: selectedItem.toppings.map(topping => ( -->
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100" data-mock="true">
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" class="w-5 h-5 text-primary focus:ring-primary border-gray-300 rounded" 
+                                   data-event="change:toggleTopping" data-bind="topping.selected" />
+                            <span data-bind="topping.name">Thêm trứng ốp la</span>
+                        </div>
+                        <span class="text-primary font-medium" data-bind="topping.price">+10.000đ</span>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100" data-mock="true">
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" class="w-5 h-5 text-primary focus:ring-primary border-gray-300 rounded" 
+                                   data-event="change:toggleTopping" />
+                            <span>Thêm chả cá</span>
+                        </div>
+                        <span class="text-primary font-medium">+15.000đ</span>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100" data-mock="true">
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" class="w-5 h-5 text-primary focus:ring-primary border-gray-300 rounded" 
+                                   data-event="change:toggleTopping" />
+                            <span>Thêm bì</span>
+                        </div>
+                        <span class="text-primary font-medium">+8.000đ</span>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Quantity and Notes -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-lg font-semibold">Số lượng</span>
+                        <div class="flex items-center space-x-3">
+                            <button class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center" 
+                                    data-event="click:decreaseQuantity">
+                                <i class="fas fa-minus text-gray-600"></i>
+                            </button>
+                            <span class="text-lg font-semibold w-8 text-center" data-bind="quantity">1</span>
+                            <button class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center" 
+                                    data-event="click:increaseQuantity">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Ghi chú (tùy chọn)</label>
+                        <textarea placeholder="Thêm ghi chú cho món này..." 
+                                  class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none" 
+                                  rows="3" data-bind="itemNote"></textarea>
+                    </div>
+                </div>
+
+                <!-- Total and Add Button -->
+                <div class="border-t border-gray-200 pt-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-lg font-semibold">Tổng cộng</span>
+                        <span class="text-xl font-bold text-primary" data-bind="itemTotal">75.000đ</span>
+                    </div>
+                    <button class="w-full bg-primary text-white py-3 rounded-xl font-semibold text-lg" 
+                            data-event="click:addItemToCart" data-implementation="Add configured item to cart">
+                        Thêm vào giỏ hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ItemDetailModal -->
+
+    <!-- @COMPONENT: CartModal [shopping cart with items and checkout] -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden" data-implementation="Show/hide cart modal">
+        <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-4">
+                <!-- Cart Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-900">Giỏ hàng (<span data-bind="cart.totalItems">3</span> món)</h2>
+                    <button class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center" 
+                            data-event="click:closeCart">
+                        <i class="fas fa-times text-gray-600"></i>
+                    </button>
+                </div>
+
+                <!-- Cart Items -->
+                <div class="space-y-4 mb-6">
+                    <!-- @MAP: cart.items.map(item => ( -->
+                    <div class="bg-gray-50 rounded-xl p-4" data-mock="true">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-900" data-bind="cartItem.name">Cơm tấm sườn nướng</h3>
+                                <div class="text-sm text-gray-600 mt-1">
+                                    <div data-bind="cartItem.toppings">+ Thêm trứng ốp la (+10.000đ)</div>
+                                    <div class="mt-1" data-bind="cartItem.note">"Ít cơm, nhiều rau"</div>
+                                </div>
+                            </div>
+                            <button class="text-red-500 p-1" data-event="click:removeFromCart">
+                                <i class="fas fa-trash text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <button class="w-8 h-8 bg-white rounded-full flex items-center justify-center border" 
+                                        data-event="click:decreaseCartQuantity">
+                                    <i class="fas fa-minus text-xs text-gray-600"></i>
+                                </button>
+                                <span class="w-8 text-center" data-bind="cartItem.quantity">1</span>
+                                <button class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center" 
+                                        data-event="click:increaseCartQuantity">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                            <span class="font-bold text-primary" data-bind="cartItem.total">75.000đ</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-xl p-4" data-mock="true">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-900">Cà phê sữa đá</h3>
+                                <div class="text-sm text-gray-600 mt-1">
+                                    <div>+ Thêm đường (+0đ)</div>
+                                </div>
+                            </div>
+                            <button class="text-red-500 p-1" data-event="click:removeFromCart">
+                                <i class="fas fa-trash text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <button class="w-8 h-8 bg-white rounded-full flex items-center justify-center border" 
+                                        data-event="click:decreaseCartQuantity">
+                                    <i class="fas fa-minus text-xs text-gray-600"></i>
+                                </button>
+                                <span class="w-8 text-center">2</span>
+                                <button class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center" 
+                                        data-event="click:increaseCartQuantity">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                            <span class="font-bold text-primary">50.000đ</span>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Clear Cart Button -->
+                <button class="w-full text-red-500 text-center py-2 border border-red-200 rounded-lg mb-4" 
+                        data-event="click:clearCart" data-implementation="Clear all items from cart">
+                    <i class="fas fa-trash mr-2"></i>
+                    Xóa toàn bộ giỏ hàng
+                </button>
+
+                <!-- Cart Total -->
+                <div class="border-t border-gray-200 pt-4 mb-4">
+                    <div class="flex items-center justify-between text-xl font-bold">
+                        <span>Tổng cộng</span>
+                        <span class="text-primary" data-bind="cart.total">125.000đ</span>
+                    </div>
+                </div>
+
+                <!-- Checkout Button -->
+                <button class="w-full bg-primary text-white py-3 rounded-xl font-semibold text-lg" 
+                        data-event="click:proceedToCheckout" data-implementation="Show checkout form">
+                    Tiến hành đặt hàng
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: CartModal -->
+
+    <!-- @COMPONENT: CheckoutModal [customer information and order submission] -->
+    <div id="checkoutModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden" data-implementation="Show checkout form">
+        <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-4">
+                <!-- Checkout Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-900">Thông tin đặt hàng</h2>
+                    <button class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center" 
+                            data-event="click:closeCheckout">
+                        <i class="fas fa-times text-gray-600"></i>
+                    </button>
+                </div>
+
+                <!-- Customer Info Form -->
+                <form class="space-y-4 mb-6" data-implementation="Customer information form">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Họ và tên *</label>
+                        <input type="text" required 
+                               class="w-full px-3 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" 
+                               placeholder="Nhập họ và tên" data-bind="customer.name" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Số điện thoại *</label>
+                        <input type="tel" required 
+                               class="w-full px-3 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" 
+                               placeholder="Nhập số điện thoại" data-bind="customer.phone" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Địa chỉ giao hàng *</label>
+                        <textarea required 
+                                  class="w-full px-3 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none" 
+                                  rows="3" placeholder="Nhập địa chỉ chi tiết" data-bind="customer.address"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Ghi chú đơn hàng (tùy chọn)</label>
+                        <textarea class="w-full px-3 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none" 
+                                  rows="2" placeholder="Ghi chú thêm cho đơn hàng..." data-bind="order.note"></textarea>
+                    </div>
+                </form>
+
+                <!-- Order Summary -->
+                <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                    <h3 class="font-semibold mb-3">Tóm tắt đơn hàng</h3>
+                    <div class="space-y-2 text-sm">
+                        <!-- @MAP: cart.items.map(item => ( -->
+                        <div class="flex justify-between" data-mock="true">
+                            <span data-bind="cartItem.name">Cơm tấm sườn nướng (1x)</span>
+                            <span data-bind="cartItem.total">75.000đ</span>
+                        </div>
+                        <div class="flex justify-between" data-mock="true">
+                            <span>Cà phê sữa đá (2x)</span>
+                            <span>50.000đ</span>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        <div class="border-t border-gray-200 pt-2 mt-2">
+                            <div class="flex justify-between font-bold text-base">
+                                <span>Tổng cộng</span>
+                                <span class="text-primary" data-bind="cart.total">125.000đ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Method Selection -->
+                <div class="mb-6">
+                    <h3 class="font-semibold mb-3">Chọn cách gửi đơn hàng</h3>
+                    <div class="space-y-3">
+                        <button class="w-full p-4 border-2 border-primary bg-primary text-white rounded-xl text-left" 
+                                data-event="click:selectOrderMethod" data-implementation="Send via Zalo">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-comment-dots text-xl"></i>
+                                <div>
+                                    <div class="font-semibold">Gửi qua Zalo</div>
+                                    <div class="text-sm opacity-90">Gửi đơn hàng trực tiếp qua Zalo cho shop</div>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        <button class="w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-primary" 
+                                data-event="click:selectOrderMethod" data-implementation="Send via Email/Google Sheets">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-envelope text-xl text-gray-600"></i>
+                                <div>
+                                    <div class="font-semibold text-gray-900">Gửi qua Email</div>
+                                    <div class="text-sm text-gray-600">Gửi đơn hàng qua email và lưu vào hệ thống</div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button class="w-full bg-primary text-white py-3 rounded-xl font-semibold text-lg" 
+                        data-event="click:submitOrder" data-implementation="Process order submission">
+                    <i class="fas fa-paper-plane mr-2"></i>
+                    Đặt hàng ngay
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: CheckoutModal -->
+
+    <!-- @COMPONENT: SuccessModal [order confirmation] -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden" data-implementation="Show after successful order">
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-8 mx-4 max-w-sm w-full text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-2xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Đặt hàng thành công!</h3>
+            <p class="text-gray-600 mb-6">Cảm ơn bạn đã đặt hàng. Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất.</p>
+            <button class="w-full bg-primary text-white py-3 rounded-xl font-semibold" 
+                    data-event="click:closeSuccess" data-implementation="Close success modal">
+                Tiếp tục mua sắm
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SuccessModal -->
+
+    <!-- @STATE: Various state variables for cart management, modal visibility, etc. -->
+    <!-- @FUNCTIONALITY: This app requires Google Sheets API integration, cart state management, modal controls, and Zalo deep-linking -->
+
+    <script>
+        (function() {
+            // TODO: Implement Google Sheets API integration for menu data
+            // TODO: Implement cart state management with localStorage persistence
+            // TODO: Implement modal show/hide functionality
+            // TODO: Implement item selection and topping calculation
+            // TODO: Implement search and filtering functionality
+            // TODO: Implement order form validation and submission
+            // TODO: Implement Zalo deep-link generation
+            // TODO: Implement email/Google Sheets order saving
+
+            // Mock interaction handlers for demonstration
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('[data-event]');
+                if (target) {
+                    const event = target.getAttribute('data-event');
+                    console.log('Event triggered:', event);
+                    
+                    // Mock modal toggles for demonstration
+                    if (event === 'click:addToCart') {
+                        document.getElementById('itemModal').classList.remove('hidden');
+                    } else if (event === 'click:openCart') {
+                        document.getElementById('cartModal').classList.remove('hidden');
+                    } else if (event === 'click:proceedToCheckout') {
+                        document.getElementById('cartModal').classList.add('hidden');
+                        document.getElementById('checkoutModal').classList.remove('hidden');
+                    } else if (event === 'click:submitOrder') {
+                        document.getElementById('checkoutModal').classList.add('hidden');
+                        document.getElementById('successModal').classList.remove('hidden');
+                    } else if (event.includes('closeModal') || event.includes('close')) {
+                        document.querySelectorAll('[id$="Modal"]').forEach(modal => {
+                            modal.classList.add('hidden');
+                        });
+                    }
+                }
+            });
+
+            // Mock search functionality
+            document.addEventListener('input', function(e) {
+                if (e.target.matches('[data-event="input:handleSearch"]')) {
+                    console.log('Search query:', e.target.value);
+                    // TODO: Implement search filtering logic
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cơm Nhà - Order Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'wood-brown': '#8B4513',
+                        'golden-yellow': '#FFB800',
+                        'warm-amber': '#D4860A',
+                        'deep-brown': '#2F1B14',
+                        'cream': '#F5F5DC'
+                    },
+                    fontFamily: {
+                        'nunito': ['Nunito Sans', 'sans-serif'],
+                        'playfair': ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .wood-texture {
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(139, 69, 19, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
+                linear-gradient(180deg, rgba(139, 69, 19, 0.05) 0%, rgba(139, 69, 19, 0.1) 100%);
+            background-color: #8B4513;
+        }
+        
+        .menu-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(245, 245, 220, 0.8) 100%);
+            backdrop-filter: blur(10px);
+        }
+        
+        .floating-cart {
+            box-shadow: 0 8px 32px rgba(139, 69, 19, 0.3);
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, #FFB800 0%, #D4860A 100%);
+            color: white;
+        }
+        
+        .quantity-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .order-success {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+
+<body class="bg-cream font-nunito">
+    <!-- @COMPONENT: Header -->
+    <header class="wood-texture text-white p-4 sticky top-0 z-50">
+        <div class="flex items-center justify-between max-w-md mx-auto">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-golden-yellow rounded-full flex items-center justify-center">
+                    <i class="fas fa-home text-wood-brown text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-playfair font-bold text-xl">Cơm Nhà</h1>
+                    <p class="text-xs text-cream">Món ngon miền Tây</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-xs">Hotline</p>
+                <p class="font-semibold">076 866 767</p>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: SearchAndFilter -->
+    <div class="wood-texture pb-4">
+        <div class="max-w-md mx-auto px-4">
+            <!-- Search Bar -->
+            <div class="relative mb-4">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Tìm món ăn..." 
+                    class="w-full pl-10 pr-4 py-3 rounded-full bg-white/90 backdrop-blur border-2 border-golden-yellow/30 focus:border-golden-yellow outline-none"
+                    data-functionality="Search dishes by name"
+                >
+                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-wood-brown"></i>
+            </div>
+            
+            <!-- Category Filter -->
+            <div class="flex space-x-2 overflow-x-auto pb-2" id="categoryFilter">
+                <button class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-white/80 text-wood-brown font-medium text-sm whitespace-nowrap border-2 border-transparent active" data-category="all">
+                    Tất cả
+                </button>
+                <button class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-white/80 text-wood-brown font-medium text-sm whitespace-nowrap border-2 border-transparent" data-category="mon-canh">
+                    Món Canh
+                </button>
+                <button class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-white/80 text-wood-brown font-medium text-sm whitespace-nowrap border-2 border-transparent" data-category="mon-xao">
+                    Món Xào
+                </button>
+                <button class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-white/80 text-wood-brown font-medium text-sm whitespace-nowrap border-2 border-transparent" data-category="mon-chien">
+                    Món Chiên
+                </button>
+                <button class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-white/80 text-wood-brown font-medium text-sm whitespace-nowrap border-2 border-transparent" data-category="mon-kho">
+                    Món Kho
+                </button>
+                <button class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-white/80 text-wood-brown font-medium text-sm whitespace-nowrap border-2 border-transparent" data-category="lau-mam">
+                    Lẩu Măm
+                </button>
+                <button class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-white/80 text-wood-brown font-medium text-sm whitespace-nowrap border-2 border-transparent" data-category="giai-khat">
+                    Giải Khát
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SearchAndFilter -->
+
+    <!-- @COMPONENT: MenuItems -->
+    <main class="px-4 pb-20 max-w-md mx-auto">
+        <!-- @STATE: menuItems:array = [] -->
+        <!-- @STATE: filteredItems:array = [] -->
+        <!-- @FUNCTIONALITY: Load menu data from Google Sheets API -->
+        
+        <div id="menuContainer" class="space-y-4">
+            <!-- @MAP: menuItems.filter(item => matchesSearchAndCategory(item)).map(item => ( -->
+            
+            <!-- Món Canh Category -->
+            <div class="menu-card rounded-xl p-4 shadow-lg" data-category="mon-canh" data-mock="true">
+                <div class="flex space-x-4">
+                    <!-- A bowl of traditional Vietnamese soup with clear broth and vegetables -->
+                    <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Canh Chua Cá Basa" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-wood-brown mb-1" data-bind="item.name">Canh Chua Cá Basa</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-bind="item.description">Canh chua cá basa chua ngọt, đậm đà</p>
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Nhỏ:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.small">60,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Vừa:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.medium">110,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Lớn:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.large">150,000₫</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-golden-yellow text-white py-2 px-4 rounded-lg font-medium text-sm hover:bg-warm-amber transition-colors" data-event="click:openItemModal" data-item-id="canh-chua-ca-basa">
+                            <i class="fas fa-plus mr-2"></i>Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Món Xào Category -->
+            <div class="menu-card rounded-xl p-4 shadow-lg" data-category="mon-xao" data-mock="true">
+                <div class="flex space-x-4">
+                    <!-- A plate of Vietnamese stir-fried morning glory with garlic -->
+                    <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Rau Muống Xào Tỏi" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-wood-brown mb-1" data-bind="item.name">Rau Muống Xào Tỏi</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-bind="item.description">Rau muống tươi xào tỏi thơm ngon</p>
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Nhỏ:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.small">40,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Vừa:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.medium">60,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Lớn:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.large">90,000₫</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-golden-yellow text-white py-2 px-4 rounded-lg font-medium text-sm hover:bg-warm-amber transition-colors" data-event="click:openItemModal" data-item-id="rau-muong-xao-toi">
+                            <i class="fas fa-plus mr-2"></i>Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Món Chiên Category -->
+            <div class="menu-card rounded-xl p-4 shadow-lg" data-category="mon-chien" data-mock="true">
+                <div class="flex space-x-4">
+                    <!-- A plate of golden fried Vietnamese spring rolls -->
+                    <img src="https://images.unsplash.com/photo-1539136788836-5699e78bfc75?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Chả Cá Lóc Chiên" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-wood-brown mb-1" data-bind="item.name">Chả Cá Lóc Chiên</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-bind="item.description">Chả cá lóc chiên giòn, thơm ngon</p>
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Nhỏ:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.small">20,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Vừa:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.medium">110,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Lớn:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.large">140,000₫</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-golden-yellow text-white py-2 px-4 rounded-lg font-medium text-sm hover:bg-warm-amber transition-colors" data-event="click:openItemModal" data-item-id="cha-ca-loc-chien">
+                            <i class="fas fa-plus mr-2"></i>Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Món Kho Category -->
+            <div class="menu-card rounded-xl p-4 shadow-lg" data-category="mon-kho" data-mock="true">
+                <div class="flex space-x-4">
+                    <!-- A clay pot with Vietnamese braised pork and quail eggs -->
+                    <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Thịt Kho Hột Vịt" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-wood-brown mb-1" data-bind="item.name">Thịt Kho Hột Vịt</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-bind="item.description">Thịt ba chỉ kho với trứng vịt đậm đà</p>
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Nhỏ:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.small">80,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Vừa:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.medium">135,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Lớn:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.large">180,000₫</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-golden-yellow text-white py-2 px-4 rounded-lg font-medium text-sm hover:bg-warm-amber transition-colors" data-event="click:openItemModal" data-item-id="thit-kho-hot-vit">
+                            <i class="fas fa-plus mr-2"></i>Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lẩu Măm Category -->
+            <div class="menu-card rounded-xl p-4 shadow-lg" data-category="lau-mam" data-mock="true">
+                <div class="flex space-x-4">
+                    <!-- A traditional Vietnamese fermented fish hot pot with vegetables and herbs -->
+                    <img src="https://images.unsplash.com/photo-1547592180-85f173990554?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Lẩu Măm" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-wood-brown mb-1" data-bind="item.name">Lẩu Măm</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-bind="item.description">Lẩu măm đặc sản miền Tây</p>
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Nhỏ:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.small">220,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Vừa:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.medium">260,000₫</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500">Lớn:</span>
+                                    <span class="text-sm font-medium text-golden-yellow" data-bind="item.prices.large">350,000₫</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-golden-yellow text-white py-2 px-4 rounded-lg font-medium text-sm hover:bg-warm-amber transition-colors" data-event="click:openItemModal" data-item-id="lau-mam">
+                            <i class="fas fa-plus mr-2"></i>Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Giải Khát Category -->
+            <div class="menu-card rounded-xl p-4 shadow-lg" data-category="giai-khat" data-mock="true">
+                <div class="flex space-x-4">
+                    <!-- A glass of fresh coconut water with ice -->
+                    <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Nước Dừa" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-wood-brown mb-1" data-bind="item.name">Nước Dừa</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-bind="item.description">Nước dừa tươi mát lạnh</p>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-lg font-bold text-golden-yellow" data-bind="item.price">10,000₫</span>
+                        </div>
+                        <button class="w-full bg-golden-yellow text-white py-2 px-4 rounded-lg font-medium text-sm hover:bg-warm-amber transition-colors" data-event="click:openItemModal" data-item-id="nuoc-dua">
+                            <i class="fas fa-plus mr-2"></i>Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @END_MAP )) -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-12 hidden" data-mock="true">
+            <i class="fas fa-search text-4xl text-gray-400 mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-600 mb-2">Không tìm thấy món ăn</h3>
+            <p class="text-gray-500">Thử tìm kiếm với từ khóa khác</p>
+        </div>
+    </main>
+    <!-- @END_COMPONENT: MenuItems -->
+
+    <!-- @COMPONENT: FloatingCart -->
+    <!-- @STATE: cartItems:array = [] -->
+    <!-- @STATE: cartTotal:number = 0 -->
+    <div id="floatingCart" class="fixed bottom-4 right-4 z-40" style="display: none;" data-bind="cartItems.length > 0 ? 'block' : 'none'">
+        <button class="floating-cart bg-golden-yellow text-white rounded-full w-14 h-14 flex items-center justify-center hover:bg-warm-amber transition-colors" data-event="click:openCartModal">
+            <div class="relative">
+                <i class="fas fa-shopping-cart text-lg"></i>
+                <span id="cartBadge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center" data-bind="cartItems.length">2</span>
+            </div>
+        </button>
+    </div>
+    <!-- @END_COMPONENT: FloatingCart -->
+
+    <!-- @COMPONENT: ItemModal -->
+    <!-- @STATE: selectedItem:object = null -->
+    <!-- @STATE: selectedSize:string = 'small' -->
+    <!-- @STATE: selectedToppings:array = [] -->
+    <!-- @STATE: itemQuantity:number = 1 -->
+    <!-- @STATE: itemNotes:string = '' -->
+    <div id="itemModal" class="fixed inset-0 bg-black/50 z-50 hidden items-end justify-center">
+        <div class="bg-white rounded-t-3xl max-w-md w-full max-h-[85vh] overflow-y-auto">
+            <div class="p-6">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-wood-brown font-playfair" data-bind="selectedItem.name">Canh Chua Cá Basa</h2>
+                    <button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" data-event="click:closeItemModal">
+                        <i class="fas fa-times text-gray-600"></i>
+                    </button>
+                </div>
+
+                <!-- Item Image -->
+                <!-- A close-up view of traditional Vietnamese soup in ceramic bowl -->
+                <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=200" alt="Selected Item" class="w-full h-48 object-cover rounded-xl mb-4" data-bind="selectedItem.image">
+
+                <!-- Size Selection -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-wood-brown mb-3">Chọn size:</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between p-3 border-2 border-golden-yellow/30 rounded-lg cursor-pointer hover:border-golden-yellow transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <input type="radio" name="size" value="small" class="text-golden-yellow focus:ring-golden-yellow" checked data-event="change:updateSelectedSize">
+                                <div>
+                                    <span class="font-medium">Nhỏ</span>
+                                    <p class="text-sm text-gray-600">1-2 người ăn</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-golden-yellow" data-bind="selectedItem.prices.small">60,000₫</span>
+                        </label>
+                        <label class="flex items-center justify-between p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-golden-yellow transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <input type="radio" name="size" value="medium" class="text-golden-yellow focus:ring-golden-yellow" data-event="change:updateSelectedSize">
+                                <div>
+                                    <span class="font-medium">Vừa</span>
+                                    <p class="text-sm text-gray-600">3-4 người ăn</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-golden-yellow" data-bind="selectedItem.prices.medium">110,000₫</span>
+                        </label>
+                        <label class="flex items-center justify-between p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-golden-yellow transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <input type="radio" name="size" value="large" class="text-golden-yellow focus:ring-golden-yellow" data-event="change:updateSelectedSize">
+                                <div>
+                                    <span class="font-medium">Lớn</span>
+                                    <p class="text-sm text-gray-600">5+ người ăn</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-golden-yellow" data-bind="selectedItem.prices.large">150,000₫</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Toppings Section -->
+                <!-- @FUNCTIONALITY: Dynamic topping loading from Google Sheets based on selected item -->
+                <div class="mb-6" data-mock="true">
+                    <h3 class="font-semibold text-wood-brown mb-3">Topping thêm:</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between p-2 rounded-lg cursor-pointer hover:bg-gray-50">
+                            <div class="flex items-center space-x-3">
+                                <input type="checkbox" value="rau-song" class="text-golden-yellow focus:ring-golden-yellow rounded" data-event="change:updateToppings">
+                                <span>Rau sống</span>
+                            </div>
+                            <span class="text-golden-yellow font-medium">+5,000₫</span>
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg cursor-pointer hover:bg-gray-50">
+                            <div class="flex items-center space-x-3">
+                                <input type="checkbox" value="banh-trang" class="text-golden-yellow focus:ring-golden-yellow rounded" data-event="change:updateToppings">
+                                <span>Bánh tráng nướng</span>
+                            </div>
+                            <span class="text-golden-yellow font-medium">+8,000₫</span>
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg cursor-pointer hover:bg-gray-50">
+                            <div class="flex items-center space-x-3">
+                                <input type="checkbox" value="tom-kho" class="text-golden-yellow focus:ring-golden-yellow rounded" data-event="change:updateToppings">
+                                <span>Tôm khô</span>
+                            </div>
+                            <span class="text-golden-yellow font-medium">+12,000₫</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Quantity -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-wood-brown mb-3">Số lượng:</h3>
+                    <div class="flex items-center justify-center space-x-4">
+                        <button class="quantity-btn w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all" data-event="click:decreaseQuantity">
+                            <i class="fas fa-minus text-gray-600"></i>
+                        </button>
+                        <span class="text-xl font-bold text-wood-brown w-8 text-center" id="itemQuantity" data-bind="itemQuantity">1</span>
+                        <button class="quantity-btn w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-all" data-event="click:increaseQuantity">
+                            <i class="fas fa-plus text-gray-600"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="mb-6">
+                    <label class="block font-semibold text-wood-brown mb-2" for="itemNotes">Ghi chú cho món:</label>
+                    <textarea 
+                        id="itemNotes" 
+                        rows="3" 
+                        placeholder="Ví dụ: ít cay, không hành..."
+                        class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-golden-yellow outline-none resize-none"
+                        data-bind="itemNotes"
+                        data-event="input:updateItemNotes"
+                    ></textarea>
+                </div>
+
+                <!-- Add to Cart Button -->
+                <button class="w-full bg-golden-yellow text-white py-4 rounded-xl font-bold text-lg hover:bg-warm-amber transition-colors" data-event="click:addToCart">
+                    <div class="flex items-center justify-center space-x-2">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Thêm vào giỏ</span>
+                        <span id="itemTotalPrice" data-bind="calculateItemTotal()">85,000₫</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ItemModal -->
+
+    <!-- @COMPONENT: CartModal -->
+    <div id="cartModal" class="fixed inset-0 bg-black/50 z-50 hidden items-end justify-center">
+        <div class="bg-white rounded-t-3xl max-w-md w-full max-h-[85vh] overflow-y-auto">
+            <div class="p-6">
+                <!-- Cart Header -->
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-wood-brown font-playfair">Giỏ hàng của bạn</h2>
+                    <button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" data-event="click:closeCartModal">
+                        <i class="fas fa-times text-gray-600"></i>
+                    </button>
+                </div>
+
+                <!-- Cart Items -->
+                <!-- @MAP: cartItems.map(item => ( -->
+                <div class="space-y-4 mb-6" id="cartItemsList" data-mock="true">
+                    <div class="flex space-x-4 p-4 bg-gray-50 rounded-xl" data-cart-item="canh-chua-ca-basa-1">
+                        <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=60&h=60" alt="Cart Item" class="w-15 h-15 rounded-lg object-cover" data-bind="item.image">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-wood-brown" data-bind="item.name">Canh Chua Cá Basa</h4>
+                            <p class="text-sm text-gray-600" data-bind="item.size">Size: Nhỏ</p>
+                            <div class="text-xs text-gray-500 mb-1" data-bind="item.toppings">+ Rau sống, Tôm khô</div>
+                            <div class="text-xs text-gray-500 mb-2" data-bind="item.notes">Ghi chú: Ít cay</div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <button class="w-6 h-6 rounded bg-gray-200 flex items-center justify-center" data-event="click:updateCartQuantity" data-action="decrease" data-item-id="canh-chua-ca-basa-1">
+                                        <i class="fas fa-minus text-xs"></i>
+                                    </button>
+                                    <span class="font-medium w-6 text-center" data-bind="item.quantity">1</span>
+                                    <button class="w-6 h-6 rounded bg-gray-200 flex items-center justify-center" data-event="click:updateCartQuantity" data-action="increase" data-item-id="canh-chua-ca-basa-1">
+                                        <i class="fas fa-plus text-xs"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-bold text-golden-yellow" data-bind="item.totalPrice">77,000₫</span>
+                                    <button class="w-6 h-6 rounded bg-red-100 text-red-600 flex items-center justify-center" data-event="click:removeFromCart" data-item-id="canh-chua-ca-basa-1">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4 p-4 bg-gray-50 rounded-xl" data-cart-item="rau-muong-xao-toi-1" data-mock="true">
+                        <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=60&h=60" alt="Cart Item" class="w-15 h-15 rounded-lg object-cover" data-bind="item.image">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-wood-brown" data-bind="item.name">Rau Muống Xào Tỏi</h4>
+                            <p class="text-sm text-gray-600" data-bind="item.size">Size: Vừa</p>
+                            <div class="text-xs text-gray-500 mb-1" data-bind="item.toppings">Không topping</div>
+                            <div class="text-xs text-gray-500 mb-2" data-bind="item.notes">Không ghi chú</div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <button class="w-6 h-6 rounded bg-gray-200 flex items-center justify-center" data-event="click:updateCartQuantity" data-action="decrease" data-item-id="rau-muong-xao-toi-1">
+                                        <i class="fas fa-minus text-xs"></i>
+                                    </button>
+                                    <span class="font-medium w-6 text-center" data-bind="item.quantity">2</span>
+                                    <button class="w-6 h-6 rounded bg-gray-200 flex items-center justify-center" data-event="click:updateCartQuantity" data-action="increase" data-item-id="rau-muong-xao-toi-1">
+                                        <i class="fas fa-plus text-xs"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-bold text-golden-yellow" data-bind="item.totalPrice">120,000₫</span>
+                                    <button class="w-6 h-6 rounded bg-red-100 text-red-600 flex items-center justify-center" data-event="click:removeFromCart" data-item-id="rau-muong-xao-toi-1">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+
+                <!-- Empty Cart State -->
+                <div id="emptyCart" class="text-center py-8 hidden" data-bind="cartItems.length === 0 ? 'block' : 'none'">
+                    <i class="fas fa-shopping-cart text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-gray-600">Giỏ hàng của bạn đang trống</p>
+                </div>
+
+                <!-- Cart Summary -->
+                <div class="border-t pt-4 mb-6" data-bind="cartItems.length > 0 ? 'block' : 'none'">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-600">Tạm tính:</span>
+                        <span class="font-semibold" id="subtotal" data-bind="calculateSubtotal()">197,000₫</span>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-bold text-lg text-wood-brown">Tổng cộng:</span>
+                        <span class="font-bold text-xl text-golden-yellow" id="cartTotal" data-bind="calculateCartTotal()">197,000₫</span>
+                    </div>
+
+                    <!-- Cart Actions -->
+                    <div class="space-y-3">
+                        <button class="w-full bg-red-100 text-red-600 py-2 px-4 rounded-lg font-medium hover:bg-red-200 transition-colors" data-event="click:clearCart">
+                            <i class="fas fa-trash mr-2"></i>Xóa toàn bộ giỏ hàng
+                        </button>
+                        <button class="w-full bg-golden-yellow text-white py-4 rounded-xl font-bold text-lg hover:bg-warm-amber transition-colors" data-event="click:proceedToOrder">
+                            Tiếp tục đặt hàng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: CartModal -->
+
+    <!-- @COMPONENT: OrderModal -->
+    <!-- @STATE: customerInfo:object = {name: '', phone: '', address: '', notes: ''} -->
+    <div id="orderModal" class="fixed inset-0 bg-black/50 z-50 hidden items-end justify-center">
+        <div class="bg-white rounded-t-3xl max-w-md w-full max-h-[85vh] overflow-y-auto">
+            <div class="p-6">
+                <!-- Order Header -->
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-wood-brown font-playfair">Thông tin đặt hàng</h2>
+                    <button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" data-event="click:closeOrderModal">
+                        <i class="fas fa-times text-gray-600"></i>
+                    </button>
+                </div>
+
+                <!-- Customer Information Form -->
+                <form id="orderForm" class="space-y-4 mb-6">
+                    <div>
+                        <label class="block font-semibold text-wood-brown mb-2" for="customerName">Họ và tên *</label>
+                        <input 
+                            type="text" 
+                            id="customerName" 
+                            required
+                            placeholder="Nhập họ tên của bạn"
+                            class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-golden-yellow outline-none"
+                            data-bind="customerInfo.name"
+                            data-event="input:updateCustomerInfo"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-wood-brown mb-2" for="customerPhone">Số điện thoại *</label>
+                        <input 
+                            type="tel" 
+                            id="customerPhone" 
+                            required
+                            placeholder="Số điện thoại của bạn"
+                            class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-golden-yellow outline-none"
+                            data-bind="customerInfo.phone"
+                            data-event="input:updateCustomerInfo"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-wood-brown mb-2" for="customerAddress">Địa chỉ giao hàng *</label>
+                        <textarea 
+                            id="customerAddress" 
+                            rows="3" 
+                            required
+                            placeholder="Địa chỉ chi tiết để giao hàng"
+                            class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-golden-yellow outline-none resize-none"
+                            data-bind="customerInfo.address"
+                            data-event="input:updateCustomerInfo"
+                        ></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-wood-brown mb-2" for="orderNotes">Ghi chú đơn hàng</label>
+                        <textarea 
+                            id="orderNotes" 
+                            rows="2" 
+                            placeholder="Ghi chú thêm cho đơn hàng (nếu có)"
+                            class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-golden-yellow outline-none resize-none"
+                            data-bind="customerInfo.notes"
+                            data-event="input:updateCustomerInfo"
+                        ></textarea>
+                    </div>
+                </form>
+
+                <!-- Order Summary -->
+                <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                    <h3 class="font-semibold text-wood-brown mb-3">Tóm tắt đơn hàng:</h3>
+                    <div id="orderSummary" class="space-y-2 mb-3" data-mock="true">
+                        <div class="flex justify-between text-sm">
+                            <span>Canh Chua Cá Basa (Nhỏ) x1</span>
+                            <span>77,000₫</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Rau Muống Xào Tỏi (Vừa) x2</span>
+                            <span>120,000₫</span>
+                        </div>
+                    </div>
+                    <div class="border-t pt-2 flex justify-between font-bold text-golden-yellow">
+                        <span>Tổng cộng:</span>
+                        <span id="finalTotal" data-bind="calculateCartTotal()">197,000₫</span>
+                    </div>
+                </div>
+
+                <!-- Order Submission Options -->
+                <div class="space-y-3">
+                    <button 
+                        id="submitToSheets" 
+                        class="w-full bg-green-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-green-700 transition-colors"
+                        data-event="click:submitOrderToSheets"
+                        data-functionality="Submit order to Google Sheets and send confirmation email"
+                    >
+                        <i class="fas fa-check-circle mr-2"></i>
+                        Đặt hàng qua Email
+                    </button>
+                    
+                    <button 
+                        id="submitToZalo" 
+                        class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition-colors"
+                        data-event="click:submitOrderToZalo"
+                        data-functionality="Open Zalo with pre-filled order message"
+                    >
+                        <i class="fab fa-facebook-messenger mr-2"></i>
+                        Đặt hàng qua Zalo
+                    </button>
+                </div>
+
+                <p class="text-xs text-gray-500 text-center mt-4">
+                    Bằng cách đặt hàng, bạn đồng ý với điều khoản sử dụng của chúng tôi
+                </p>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: OrderModal -->
+
+    <!-- @COMPONENT: SuccessModal -->
+    <div id="successModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center">
+        <div class="order-success bg-white rounded-2xl p-6 m-4 max-w-sm w-full text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check-circle text-2xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-wood-brown mb-2 font-playfair">Đặt hàng thành công!</h3>
+            <p class="text-gray-600 mb-4">Cảm ơn bạn đã đặt hàng. Chúng tôi sẽ liên hệ với bạn sớm nhất có thể.</p>
+            <button class="w-full bg-golden-yellow text-white py-3 rounded-xl font-bold hover:bg-warm-amber transition-colors" data-event="click:closeSuccessModal">
+                Tiếp tục mua sắm
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SuccessModal -->
+
+    <script>
+        (function() {
+            // TODO: Implement Google Sheets API integration for menu data
+            // TODO: Implement shopping cart state management
+            // TODO: Implement order submission to Google Sheets
+            // TODO: Implement Zalo deep-linking functionality
+            
+            // Mock data for demonstration
+            let menuItems = [
+                {
+                    id: 'canh-chua-ca-basa',
+                    name: 'Canh Chua Cá Basa',
+                    category: 'mon-canh',
+                    prices: { small: 60000, medium: 110000, large: 150000 },
+                    image: 'https://images.unsplash.com/photo-1555126634-323283e090fa',
+                    toppings: [
+                        { id: 'rau-song', name: 'Rau sống', price: 5000 },
+                        { id: 'banh-trang', name: 'Bánh tráng nướng', price: 8000 },
+                        { id: 'tom-kho', name: 'Tôm khô', price: 12000 }
+                    ]
+                }
+            ];
+
+            let cart = [];
+            let selectedItem = null;
+
+            // Category filter functionality
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const category = this.dataset.category;
+                    filterMenuItems(category);
+                });
+            });
+
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                filterMenuItems(null, searchTerm);
+            });
+
+            function filterMenuItems(category = null, searchTerm = '') {
+                const menuCards = document.querySelectorAll('#menuContainer .menu-card');
+                let visibleCount = 0;
+
+                menuCards.forEach(card => {
+                    const cardCategory = card.dataset.category;
+                    const cardName = card.querySelector('h3').textContent.toLowerCase();
+                    
+                    const matchesCategory = !category || category === 'all' || cardCategory === category;
+                    const matchesSearch = !searchTerm || cardName.includes(searchTerm);
+                    
+                    if (matchesCategory && matchesSearch) {
+                        card.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // Show/hide empty state
+                const emptyState = document.getElementById('emptyState');
+                if (visibleCount === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                }
+            }
+
+            // Modal controls
+            function showModal(modalId) {
+                const modal = document.getElementById(modalId);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function hideModal(modalId) {
+                const modal = document.getElementById(modalId);
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = 'auto';
+            }
+
+            // Item modal functionality
+            document.querySelectorAll('[data-event*="openItemModal"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showModal('itemModal');
+                });
+            });
+
+            document.querySelector('[data-event*="closeItemModal"]').addEventListener('click', function() {
+                hideModal('itemModal');
+            });
+
+            // Cart modal functionality  
+            document.querySelector('[data-event*="openCartModal"]').addEventListener('click', function() {
+                showModal('cartModal');
+            });
+
+            document.querySelector('[data-event*="closeCartModal"]').addEventListener('click', function() {
+                hideModal('cartModal');
+            });
+
+            // Order modal functionality
+            document.querySelector('[data-event*="proceedToOrder"]').addEventListener('click', function() {
+                hideModal('cartModal');
+                showModal('orderModal');
+            });
+
+            document.querySelector('[data-event*="closeOrderModal"]').addEventListener('click', function() {
+                hideModal('orderModal');
+            });
+
+            // Quantity controls in item modal
+            document.querySelector('[data-event*="increaseQuantity"]').addEventListener('click', function() {
+                const quantitySpan = document.getElementById('itemQuantity');
+                let quantity = parseInt(quantitySpan.textContent);
+                quantity++;
+                quantitySpan.textContent = quantity;
+                updateItemTotalPrice();
+            });
+
+            document.querySelector('[data-event*="decreaseQuantity"]').addEventListener('click', function() {
+                const quantitySpan = document.getElementById('itemQuantity');
+                let quantity = parseInt(quantitySpan.textContent);
+                if (quantity > 1) {
+                    quantity--;
+                    quantitySpan.textContent = quantity;
+                    updateItemTotalPrice();
+                }
+            });
+
+            function updateItemTotalPrice() {
+                // TODO: Calculate actual price based on selected size, toppings, and quantity
+                const totalPriceSpan = document.getElementById('itemTotalPrice');
+                totalPriceSpan.textContent = '85,000₫'; // Mock calculation
+            }
+
+            // Add to cart functionality
+            document.querySelector('[data-event*="addToCart"]').addEventListener('click', function() {
+                // TODO: Add item to cart with selected options
+                updateCartDisplay();
+                hideModal('itemModal');
+            });
+
+            function updateCartDisplay() {
+                const floatingCart = document.getElementById('floatingCart');
+                const cartBadge = document.getElementById('cartBadge');
+                
+                // Mock cart update
+                floatingCart.style.display = 'block';
+                cartBadge.textContent = '2'; // Mock count
+            }
+
+            // Order submission
+            document.getElementById('submitToSheets').addEventListener('click', function() {
+                // TODO: Implement Google Sheets submission
+                hideModal('orderModal');
+                showModal('successModal');
+            });
+
+            document.getElementById('submitToZalo').addEventListener('click', function() {
+                // TODO: Implement Zalo deep-linking
+                const orderMessage = encodeURIComponent('Đơn hàng từ Cơm Nhà:\n\n' + 
+                    'Canh Chua Cá Basa (Nhỏ) x1 - 77,000₫\n' +
+                    'Rau Muống Xào Tỏi (Vừa) x2 - 120,000₫\n\n' +
+                    'Tổng cộng: 197,000₫\n\n' +
+                    'Thông tin khách hàng:\n' +
+                    'Tên: ' + document.getElementById('customerName').value + '\n' +
+                    'SĐT: ' + document.getElementById('customerPhone').value + '\n' +
+                    'Địa chỉ: ' + document.getElementById('customerAddress').value);
+                
+                const zaloUrl = `https://zalo.me/0768866767?text=${orderMessage}`;
+                window.open(zaloUrl, '_blank');
+                
+                hideModal('orderModal');
+                showModal('successModal');
+            });
+
+            // Success modal close
+            document.querySelector('[data-event*="closeSuccessModal"]').addEventListener('click', function() {
+                hideModal('successModal');
+                // TODO: Reset cart and form
+            });
+
+            // Clear cart functionality
+            document.querySelector('[data-event*="clearCart"]').addEventListener('click', function() {
+                // TODO: Clear cart items
+                document.getElementById('floatingCart').style.display = 'none';
+                hideModal('cartModal');
+            });
+
+            // Initialize floating cart visibility
+            document.getElementById('floatingCart').style.display = 'block'; // Mock: show cart with items
+        })();
+    </script>
+</body>
+</html>

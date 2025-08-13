@@ -1,0 +1,819 @@
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cơm Nhà - Đặt món online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#D4860A',
+                        secondary: '#FFB800',
+                        wood: '#8B4513',
+                        cream: '#FFF8F0',
+                        darkbrown: '#2D1810'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-cream font-sans">
+    <!-- Header -->
+    <header class="bg-white sticky top-0 z-50 shadow-sm border-b border-orange-100">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-home text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-darkbrown">Cơm Nhà</h1>
+                        <p class="text-xs text-gray-600">Món ngon miền Tây</p>
+                    </div>
+                </div>
+                <button id="cartBtn" class="relative bg-primary hover:bg-orange-600 text-white p-2 rounded-lg transition-colors">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search & Filter -->
+    <div class="container mx-auto px-4 py-4">
+        <div class="relative mb-4">
+            <input type="text" id="searchInput" placeholder="Tìm kiếm món ăn..." 
+                   class="w-full pl-10 pr-4 py-3 rounded-xl border border-orange-200 focus:ring-2 focus:ring-primary focus:border-transparent bg-white shadow-sm">
+            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+        </div>
+        
+        <!-- Category Filter -->
+        <div class="flex space-x-2 overflow-x-auto pb-2 scrollbar-hide">
+            <button data-category="all" class="category-btn active whitespace-nowrap px-4 py-2 rounded-full bg-primary text-white text-sm font-medium">
+                Tất cả
+            </button>
+            <button data-category="mon-canh" class="category-btn whitespace-nowrap px-4 py-2 rounded-full bg-white text-gray-700 text-sm font-medium border border-gray-200">
+                Món canh
+            </button>
+            <button data-category="mon-chien" class="category-btn whitespace-nowrap px-4 py-2 rounded-full bg-white text-gray-700 text-sm font-medium border border-gray-200">
+                Món chiên
+            </button>
+            <button data-category="mon-xao" class="category-btn whitespace-nowrap px-4 py-2 rounded-full bg-white text-gray-700 text-sm font-medium border border-gray-200">
+                Món xào
+            </button>
+            <button data-category="mon-kho" class="category-btn whitespace-nowrap px-4 py-2 rounded-full bg-white text-gray-700 text-sm font-medium border border-gray-200">
+                Món kho
+            </button>
+            <button data-category="giai-khat" class="category-btn whitespace-nowrap px-4 py-2 rounded-full bg-white text-gray-700 text-sm font-medium border border-gray-200">
+                Giải khát
+            </button>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="container mx-auto px-4 pb-24">
+        <div id="productsGrid" class="grid grid-cols-2 gap-4">
+            <!-- Products will be dynamically loaded here -->
+        </div>
+        
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden text-center py-8">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+            <p class="mt-4 text-gray-600">Đang tải menu...</p>
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-12">
+            <i class="fas fa-search text-4xl text-gray-300 mb-4"></i>
+            <p class="text-gray-600">Không tìm thấy món ăn nào</p>
+        </div>
+    </div>
+
+    <!-- Floating Cart Button -->
+    <div class="fixed bottom-4 right-4 z-40">
+        <button id="floatingCartBtn" class="bg-primary hover:bg-orange-600 text-white rounded-full w-14 h-14 shadow-lg flex items-center justify-center transition-all transform hover:scale-110">
+            <i class="fas fa-shopping-cart text-lg"></i>
+            <span id="floatingCartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center">0</span>
+        </button>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[80vh] overflow-y-auto">
+            <div class="p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="modalTitle" class="text-xl font-bold text-darkbrown">Tên món ăn</h3>
+                    <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Product Image -->
+                <div class="mb-4">
+                    <img id="modalImage" src="" alt="" class="w-full h-48 object-cover rounded-xl">
+                </div>
+                
+                <!-- Product Info -->
+                <div class="mb-6">
+                    <p id="modalDescription" class="text-gray-600 mb-3">Mô tả món ăn</p>
+                    <p class="text-2xl font-bold text-primary" id="modalPrice">0đ</p>
+                </div>
+                
+                <!-- Toppings Section -->
+                <div id="toppingsSection" class="mb-6">
+                    <h4 class="font-semibold text-darkbrown mb-3">Topping (tùy chọn)</h4>
+                    <div id="toppingsList" class="space-y-2">
+                        <!-- Toppings will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Quantity -->
+                <div class="flex items-center justify-between mb-4">
+                    <span class="font-medium text-darkbrown">Số lượng:</span>
+                    <div class="flex items-center space-x-3">
+                        <button id="decreaseQty" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                            <i class="fas fa-minus text-sm"></i>
+                        </button>
+                        <span id="quantity" class="font-semibold text-lg w-8 text-center">1</span>
+                        <button id="increaseQty" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                            <i class="fas fa-plus text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="mb-6">
+                    <label for="itemNotes" class="block font-medium text-darkbrown mb-2">Ghi chú cho món này:</label>
+                    <textarea id="itemNotes" placeholder="Ví dụ: ít cay, không hành..." 
+                              class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"></textarea>
+                </div>
+                
+                <!-- Add to Cart Button -->
+                <button id="addToCartBtn" class="w-full bg-primary hover:bg-orange-600 text-white py-3 rounded-lg font-semibold text-lg transition-colors">
+                    Thêm vào giỏ - <span id="totalItemPrice">0đ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[85vh] overflow-y-auto">
+            <div class="p-4">
+                <div class="flex justify-between items-center mb-6 sticky top-0 bg-white pb-4 border-b">
+                    <h3 class="text-xl font-bold text-darkbrown">Giỏ hàng</h3>
+                    <button id="closeCartModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Cart Items -->
+                <div id="cartItems" class="mb-6 space-y-4">
+                    <!-- Cart items will be loaded here -->
+                </div>
+                
+                <!-- Empty Cart State -->
+                <div id="emptyCartState" class="text-center py-12">
+                    <i class="fas fa-shopping-cart text-4xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-600 mb-4">Giỏ hàng trống</p>
+                    <button id="continueShoppingBtn" class="bg-primary hover:bg-orange-600 text-white px-6 py-2 rounded-lg">
+                        Tiếp tục mua sắm
+                    </button>
+                </div>
+                
+                <!-- Cart Summary -->
+                <div id="cartSummary" class="hidden">
+                    <div class="border-t pt-4 mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">Tạm tính:</span>
+                            <span id="subtotal" class="font-semibold">0đ</span>
+                        </div>
+                        <div class="flex justify-between items-center text-lg font-bold text-darkbrown">
+                            <span>Tổng cộng:</span>
+                            <span id="total" class="text-primary">0đ</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="space-y-3">
+                        <button id="clearCartBtn" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-medium transition-colors">
+                            Xóa toàn bộ giỏ hàng
+                        </button>
+                        <button id="checkoutBtn" class="w-full bg-primary hover:bg-orange-600 text-white py-3 rounded-lg font-semibold text-lg transition-colors">
+                            Đặt hàng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-4">
+                <div class="flex justify-between items-center mb-6 sticky top-0 bg-white pb-4 border-b">
+                    <h3 class="text-xl font-bold text-darkbrown">Thông tin đặt hàng</h3>
+                    <button id="closeCheckoutModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <form id="checkoutForm" class="space-y-4">
+                    <div>
+                        <label for="customerName" class="block font-medium text-darkbrown mb-2">Họ và tên *</label>
+                        <input type="text" id="customerName" required 
+                               class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="customerPhone" class="block font-medium text-darkbrown mb-2">Số điện thoại *</label>
+                        <input type="tel" id="customerPhone" required 
+                               class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="customerAddress" class="block font-medium text-darkbrown mb-2">Địa chỉ giao hàng *</label>
+                        <textarea id="customerAddress" required rows="3"
+                                  class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"></textarea>
+                    </div>
+                    
+                    <div>
+                        <label for="orderNotes" class="block font-medium text-darkbrown mb-2">Ghi chú đơn hàng</label>
+                        <textarea id="orderNotes" rows="3" placeholder="Ghi chú thêm cho đơn hàng..."
+                                  class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"></textarea>
+                    </div>
+                    
+                    <!-- Order Summary -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-darkbrown mb-3">Đơn hàng của bạn</h4>
+                        <div id="checkoutOrderSummary" class="space-y-2 mb-4">
+                            <!-- Order items will be shown here -->
+                        </div>
+                        <div class="border-t pt-3">
+                            <div class="flex justify-between items-center text-lg font-bold text-primary">
+                                <span>Tổng cộng:</span>
+                                <span id="checkoutTotal">0đ</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Options -->
+                    <div class="space-y-3 pt-4">
+                        <button type="button" id="orderViaZalo" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold flex items-center justify-center space-x-2">
+                            <i class="fab fa-facebook-messenger"></i>
+                            <span>Đặt hàng qua Zalo</span>
+                        </button>
+                        <button type="submit" class="w-full bg-primary hover:bg-orange-600 text-white py-3 rounded-lg font-semibold">
+                            Gửi đơn hàng
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="successToast" class="fixed top-4 left-4 right-4 bg-green-500 text-white p-4 rounded-lg z-60 transform -translate-y-full transition-transform duration-300">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-3"></i>
+            <span>Đặt hàng thành công!</span>
+        </div>
+    </div>
+
+    <script>
+        // Sample menu data (in production, this would come from Google Sheets or Botcake API)
+        const menuData = [
+            {
+                id: 1,
+                name: "Canh Cá Lóc Nấu Bầu",
+                price: 60000,
+                image: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+                category: "mon-canh",
+                description: "Canh cá lóc tươi nấu với bầu non, thanh mát và bổ dưỡng",
+                toppings: [
+                    { name: "Rau muống", price: 5000 },
+                    { name: "Đậu phụ", price: 8000 },
+                    { name: "Nấm rơm", price: 10000 }
+                ]
+            },
+            {
+                id: 2,
+                name: "Cơm Chiên Cá Lóc",
+                price: 50000,
+                image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+                category: "mon-chien",
+                description: "Cơm chiên thơm ngon với cá lóc tươi và rau củ",
+                toppings: [
+                    { name: "Tôm khô", price: 15000 },
+                    { name: "Xúc xích", price: 12000 },
+                    { name: "Trứng ốp la", price: 8000 }
+                ]
+            },
+            {
+                id: 3,
+                name: "Cá Điều Hồng Chiên Sốt Cà",
+                price: 80000,
+                image: "https://images.unsplash.com/photo-1554978991-33ef7f31d658?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+                category: "mon-chien",
+                description: "Cá điều hồng tươi chiên giòn, chan sốt cà chua đậm đà",
+                toppings: [
+                    { name: "Rau thơm", price: 3000 },
+                    { name: "Bánh tráng nướng", price: 5000 }
+                ]
+            },
+            {
+                id: 4,
+                name: "Kho Cá Lóc Chiên",
+                price: 70000,
+                image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+                category: "mon-kho",
+                description: "Cá lóc chiên kho tộ với nước dừa thơm ngọt",
+                toppings: [
+                    { name: "Thịt ba chỉ", price: 20000 },
+                    { name: "Trứng cút", price: 10000 }
+                ]
+            },
+            {
+                id: 5,
+                name: "Cà Biển Chiên Sả",
+                price: 90000,
+                image: "https://images.unsplash.com/photo-1559847844-d418898e3cd1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+                category: "mon-chien",
+                description: "Cà biển tươi chiên với sả thơm, đặc sản miền Tây",
+                toppings: [
+                    { name: "Rau răm", price: 3000 },
+                    { name: "Bánh phồng tôm", price: 8000 }
+                ]
+            },
+            {
+                id: 6,
+                name: "Nước Mía",
+                price: 15000,
+                image: "https://images.unsplash.com/photo-1553909489-cd47e0ef937f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+                category: "giai-khat",
+                description: "Nước mía tươi mát, thanh nhiệt giải khát",
+                toppings: [
+                    { name: "Đá viên", price: 0 },
+                    { name: "Chanh", price: 2000 }
+                ]
+            },
+            {
+                id: 7,
+                name: "Canh Chua Cá Bông Lau",
+                price: 65000,
+                image: "https://images.unsplash.com/photo-1559847844-1c5e1c1c1c1c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+                category: "mon-canh",
+                description: "Canh chua truyền thống với cá bông lau tươi",
+                toppings: [
+                    { name: "Rau ngót", price: 5000 },
+                    { name: "Giá đỗ", price: 3000 },
+                    { name: "Thơm", price: 8000 }
+                ]
+            },
+            {
+                id: 8,
+                name: "Cá Kèo Nướng Lá Chuối",
+                price: 120000,
+                image: "https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+                category: "mon-chien",
+                description: "Cá kèo nướng trong lá chuối, giữ nguyên hương vị tự nhiên",
+                toppings: [
+                    { name: "Bánh tráng", price: 5000 },
+                    { name: "Rau sống", price: 8000 },
+                    { name: "Nước mắm chấm", price: 3000 }
+                ]
+            }
+        ];
+
+        // App State
+        let cart = [];
+        let filteredProducts = [...menuData];
+        let currentProduct = null;
+
+        // DOM Elements
+        const productsGrid = document.getElementById('productsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const cartModal = document.getElementById('cartModal');
+        const productModal = document.getElementById('productModal');
+        const checkoutModal = document.getElementById('checkoutModal');
+        const cartCount = document.getElementById('cartCount');
+        const floatingCartCount = document.getElementById('floatingCartCount');
+
+        // Initialize App
+        (function() {
+            renderProducts();
+            updateCartUI();
+            bindEvents();
+        })();
+
+        function bindEvents() {
+            // Search functionality
+            searchInput.addEventListener('input', handleSearch);
+            
+            // Category filter
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', () => handleCategoryFilter(btn.dataset.category));
+            });
+            
+            // Cart buttons
+            document.getElementById('cartBtn').addEventListener('click', () => showModal('cartModal'));
+            document.getElementById('floatingCartBtn').addEventListener('click', () => showModal('cartModal'));
+            
+            // Modal close buttons
+            document.getElementById('closeModal').addEventListener('click', () => hideModal('productModal'));
+            document.getElementById('closeCartModal').addEventListener('click', () => hideModal('cartModal'));
+            document.getElementById('closeCheckoutModal').addEventListener('click', () => hideModal('checkoutModal'));
+            document.getElementById('continueShoppingBtn').addEventListener('click', () => hideModal('cartModal'));
+            
+            // Product modal functionality
+            document.getElementById('addToCartBtn').addEventListener('click', addToCart);
+            document.getElementById('increaseQty').addEventListener('click', () => updateQuantity(1));
+            document.getElementById('decreaseQty').addEventListener('click', () => updateQuantity(-1));
+            
+            // Cart functionality
+            document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+            document.getElementById('checkoutBtn').addEventListener('click', () => {
+                hideModal('cartModal');
+                showCheckout();
+            });
+            
+            // Checkout form
+            document.getElementById('checkoutForm').addEventListener('submit', handleOrderSubmit);
+            document.getElementById('orderViaZalo').addEventListener('click', orderViaZalo);
+        }
+
+        function renderProducts() {
+            productsGrid.innerHTML = '';
+            
+            if (filteredProducts.length === 0) {
+                document.getElementById('emptyState').classList.remove('hidden');
+                return;
+            }
+            
+            document.getElementById('emptyState').classList.add('hidden');
+            
+            filteredProducts.forEach(product => {
+                const productCard = createProductCard(product);
+                productsGrid.appendChild(productCard);
+            });
+        }
+
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow cursor-pointer';
+            card.onclick = () => showProductDetail(product);
+            
+            card.innerHTML = `
+                <!-- Traditional Vietnamese rustic wooden background food image -->
+                <img src="${product.image}" alt="${product.name}" class="w-full h-32 object-cover">
+                <div class="p-3">
+                    <h3 class="font-semibold text-darkbrown text-sm mb-1 line-clamp-2 leading-tight">${product.name}</h3>
+                    <p class="text-primary font-bold text-lg">${formatPrice(product.price)}</p>
+                    <button class="w-full mt-3 bg-primary hover:bg-orange-600 text-white py-2 rounded-lg text-sm font-medium transition-colors">
+                        <i class="fas fa-plus mr-1"></i> Thêm
+                    </button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function showProductDetail(product) {
+            currentProduct = product;
+            
+            document.getElementById('modalTitle').textContent = product.name;
+            document.getElementById('modalImage').src = product.image;
+            document.getElementById('modalImage').alt = product.name;
+            document.getElementById('modalDescription').textContent = product.description;
+            document.getElementById('modalPrice').textContent = formatPrice(product.price);
+            document.getElementById('quantity').textContent = '1';
+            document.getElementById('itemNotes').value = '';
+            
+            // Render toppings
+            const toppingsList = document.getElementById('toppingsList');
+            toppingsList.innerHTML = '';
+            
+            if (product.toppings && product.toppings.length > 0) {
+                product.toppings.forEach((topping, index) => {
+                    const toppingItem = document.createElement('label');
+                    toppingItem.className = 'flex items-center justify-between p-3 rounded-lg border cursor-pointer hover:bg-gray-50';
+                    toppingItem.innerHTML = `
+                        <div class="flex items-center">
+                            <input type="checkbox" name="topping" value="${index}" class="mr-3 text-primary focus:ring-primary">
+                            <span class="text-darkbrown">${topping.name}</span>
+                        </div>
+                        <span class="text-primary font-medium">${formatPrice(topping.price)}</span>
+                    `;
+                    toppingsList.appendChild(toppingItem);
+                });
+                document.getElementById('toppingsSection').classList.remove('hidden');
+            } else {
+                document.getElementById('toppingsSection').classList.add('hidden');
+            }
+            
+            updateTotalItemPrice();
+            showModal('productModal');
+        }
+
+        function updateQuantity(change) {
+            const quantityEl = document.getElementById('quantity');
+            let qty = parseInt(quantityEl.textContent) + change;
+            qty = Math.max(1, qty);
+            quantityEl.textContent = qty;
+            updateTotalItemPrice();
+        }
+
+        function updateTotalItemPrice() {
+            if (!currentProduct) return;
+            
+            const quantity = parseInt(document.getElementById('quantity').textContent);
+            let total = currentProduct.price * quantity;
+            
+            // Add topping prices
+            const selectedToppings = document.querySelectorAll('input[name="topping"]:checked');
+            selectedToppings.forEach(checkbox => {
+                const toppingIndex = parseInt(checkbox.value);
+                total += currentProduct.toppings[toppingIndex].price * quantity;
+            });
+            
+            document.getElementById('totalItemPrice').textContent = formatPrice(total);
+        }
+
+        function addToCart() {
+            if (!currentProduct) return;
+            
+            const quantity = parseInt(document.getElementById('quantity').textContent);
+            const notes = document.getElementById('itemNotes').value;
+            const selectedToppings = [];
+            
+            document.querySelectorAll('input[name="topping"]:checked').forEach(checkbox => {
+                const toppingIndex = parseInt(checkbox.value);
+                selectedToppings.push(currentProduct.toppings[toppingIndex]);
+            });
+            
+            const cartItem = {
+                id: Date.now(), // Simple ID generation
+                product: currentProduct,
+                quantity: quantity,
+                toppings: selectedToppings,
+                notes: notes,
+                totalPrice: calculateItemTotal(currentProduct, quantity, selectedToppings)
+            };
+            
+            cart.push(cartItem);
+            updateCartUI();
+            hideModal('productModal');
+            showSuccessToast('Đã thêm vào giỏ hàng!');
+        }
+
+        function calculateItemTotal(product, quantity, toppings) {
+            let total = product.price * quantity;
+            toppings.forEach(topping => {
+                total += topping.price * quantity;
+            });
+            return total;
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            floatingCartCount.textContent = totalItems;
+            
+            // Show/hide floating cart button
+            const floatingBtn = document.getElementById('floatingCartBtn');
+            if (totalItems > 0) {
+                floatingBtn.classList.remove('hidden');
+            } else {
+                floatingBtn.classList.add('hidden');
+            }
+            
+            renderCartItems();
+        }
+
+        function renderCartItems() {
+            const cartItems = document.getElementById('cartItems');
+            const emptyState = document.getElementById('emptyCartState');
+            const cartSummary = document.getElementById('cartSummary');
+            
+            if (cart.length === 0) {
+                emptyState.classList.remove('hidden');
+                cartSummary.classList.add('hidden');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            cartSummary.classList.remove('hidden');
+            
+            cartItems.innerHTML = '';
+            let subtotal = 0;
+            
+            cart.forEach((item, index) => {
+                subtotal += item.totalPrice;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'bg-gray-50 rounded-lg p-4';
+                cartItem.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-semibold text-darkbrown">${item.product.name}</h4>
+                        <button onclick="removeCartItem(${index})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash text-sm"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Số lượng: ${item.quantity}</p>
+                    ${item.toppings.length > 0 ? `
+                        <div class="text-sm text-gray-600 mb-2">
+                            <strong>Topping:</strong> ${item.toppings.map(t => t.name).join(', ')}
+                        </div>
+                    ` : ''}
+                    ${item.notes ? `
+                        <div class="text-sm text-gray-600 mb-2">
+                            <strong>Ghi chú:</strong> ${item.notes}
+                        </div>
+                    ` : ''}
+                    <div class="text-primary font-bold">${formatPrice(item.totalPrice)}</div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+            
+            document.getElementById('subtotal').textContent = formatPrice(subtotal);
+            document.getElementById('total').textContent = formatPrice(subtotal);
+        }
+
+        function removeCartItem(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function clearCart() {
+            if (confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')) {
+                cart = [];
+                updateCartUI();
+            }
+        }
+
+        function showCheckout() {
+            // Update checkout order summary
+            const orderSummary = document.getElementById('checkoutOrderSummary');
+            orderSummary.innerHTML = '';
+            
+            let total = 0;
+            cart.forEach(item => {
+                total += item.totalPrice;
+                const summaryItem = document.createElement('div');
+                summaryItem.className = 'flex justify-between text-sm';
+                summaryItem.innerHTML = `
+                    <span>${item.product.name} x${item.quantity}</span>
+                    <span>${formatPrice(item.totalPrice)}</span>
+                `;
+                orderSummary.appendChild(summaryItem);
+            });
+            
+            document.getElementById('checkoutTotal').textContent = formatPrice(total);
+            showModal('checkoutModal');
+        }
+
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('customerName').value,
+                phone: document.getElementById('customerPhone').value,
+                address: document.getElementById('customerAddress').value,
+                notes: document.getElementById('orderNotes').value,
+                items: cart,
+                total: cart.reduce((sum, item) => sum + item.totalPrice, 0)
+            };
+            
+            // TODO: Implement order submission to Google Sheets or Botcake API
+            console.log('Order submitted:', formData);
+            
+            // Simulate success
+            setTimeout(() => {
+                hideModal('checkoutModal');
+                showSuccessToast('Đặt hàng thành công! Chúng tôi sẽ liên hệ sớm nhất.');
+                cart = [];
+                updateCartUI();
+                document.getElementById('checkoutForm').reset();
+            }, 1000);
+        }
+
+        function orderViaZalo() {
+            const customerName = document.getElementById('customerName').value;
+            const customerPhone = document.getElementById('customerPhone').value;
+            const customerAddress = document.getElementById('customerAddress').value;
+            const orderNotes = document.getElementById('orderNotes').value;
+            
+            if (!customerName || !customerPhone || !customerAddress) {
+                alert('Vui lòng điền đầy đủ thông tin!');
+                return;
+            }
+            
+            let orderText = `🍚 ĐƠN HÀNG CƠM NHÀ\n\n`;
+            orderText += `📞 Khách hàng: ${customerName}\n`;
+            orderText += `📱 SĐT: ${customerPhone}\n`;
+            orderText += `📍 Địa chỉ: ${customerAddress}\n\n`;
+            orderText += `🍽️ CHI TIẾT ĐỚN HÀNG:\n`;
+            
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.totalPrice;
+                orderText += `\n${index + 1}. ${item.product.name}\n`;
+                orderText += `   Số lượng: ${item.quantity}\n`;
+                if (item.toppings.length > 0) {
+                    orderText += `   Topping: ${item.toppings.map(t => t.name).join(', ')}\n`;
+                }
+                if (item.notes) {
+                    orderText += `   Ghi chú: ${item.notes}\n`;
+                }
+                orderText += `   Thành tiền: ${formatPrice(item.totalPrice)}\n`;
+            });
+            
+            orderText += `\n💰 TỔNG CỘNG: ${formatPrice(total)}\n`;
+            
+            if (orderNotes) {
+                orderText += `\n📝 Ghi chú chung: ${orderNotes}`;
+            }
+            
+            const zaloUrl = `https://zalo.me/0926686767?text=${encodeURIComponent(orderText)}`;
+            window.open(zaloUrl, '_blank');
+        }
+
+        function handleSearch() {
+            const searchTerm = searchInput.value.toLowerCase();
+            filteredProducts = menuData.filter(product => 
+                product.name.toLowerCase().includes(searchTerm)
+            );
+            renderProducts();
+        }
+
+        function handleCategoryFilter(category) {
+            // Update active button
+            categoryBtns.forEach(btn => {
+                btn.classList.remove('active', 'bg-primary', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+            });
+            
+            const activeBtn = document.querySelector(`[data-category="${category}"]`);
+            activeBtn.classList.add('active', 'bg-primary', 'text-white');
+            activeBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+            
+            // Filter products
+            if (category === 'all') {
+                filteredProducts = [...menuData];
+            } else {
+                filteredProducts = menuData.filter(product => product.category === category);
+            }
+            
+            renderProducts();
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function showSuccessToast(message) {
+            const toast = document.getElementById('successToast');
+            toast.querySelector('span').textContent = message;
+            toast.classList.remove('-translate-y-full');
+            
+            setTimeout(() => {
+                toast.classList.add('-translate-y-full');
+            }, 3000);
+        }
+
+        function formatPrice(price) {
+            return price.toLocaleString('vi-VN') + 'đ';
+        }
+
+        // Listen for topping checkbox changes
+        document.addEventListener('change', function(e) {
+            if (e.target.name === 'topping') {
+                updateTotalItemPrice();
+            }
+        });
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('fixed') && e.target.classList.contains('inset-0')) {
+                if (e.target.id === 'productModal') hideModal('productModal');
+                if (e.target.id === 'cartModal') hideModal('cartModal');
+                if (e.target.id === 'checkoutModal') hideModal('checkoutModal');
+            }
+        });
+    </script>
+</body>
+</html>
