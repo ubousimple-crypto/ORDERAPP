@@ -39,7 +39,15 @@ export default function Home() {
 
   // Search products
   const { data: searchData } = useQuery({
-    queryKey: ['/api/products/search', { q: searchQuery, category: selectedCategory }],
+    queryKey: ['/api/products/search', searchQuery, selectedCategory],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchQuery) params.append('q', searchQuery);
+      if (selectedCategory !== 'all') params.append('category', selectedCategory);
+      
+      const response = await fetch(`/api/products/search?${params.toString()}`);
+      return response.json();
+    },
     enabled: searchQuery.length > 0 || selectedCategory !== 'all',
     staleTime: 30 * 1000, // 30 seconds
   });

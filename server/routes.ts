@@ -25,7 +25,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           isAvailable: true,
           toppings: [
             { id: "t1", name: "Thêm rau", price: 5000, isRequired: false, category: "extra" },
-            { id: "t2", name: "Ít cay", price: 0, isRequired: false, category: "taste" }
+            { id: "t2", name: "Ít cay", price: 0, isRequired: false, category: "taste" },
+            { id: "t3", name: "Thêm cơm", price: 5000, isRequired: false, category: "extra" }
           ]
         },
         {
@@ -36,7 +37,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           category: "mon-canh",
           image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
           isAvailable: true,
-          toppings: []
+          toppings: [
+            { id: "t4", name: "Thêm cơm", price: 5000, isRequired: false, category: "extra" },
+            { id: "t5", name: "Ít chua", price: 0, isRequired: false, category: "taste" }
+          ]
         },
         {
           id: "canh-chua-ca-tim",
@@ -60,13 +64,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         {
           id: "kho-ca-loc-chien",
-          name: "Khó Cá Lóc Chiên",
+          name: "Kho Cá Lóc Chiên",
           description: "Cá lóc chiên kho với nước mắm đậm đà",
           price: 60000,
           category: "mon-chien",
           image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
           isAvailable: true,
-          toppings: []
+          toppings: [
+            { id: "t6", name: "Thêm cơm", price: 5000, isRequired: false, category: "extra" },
+            { id: "t7", name: "Ít mặn", price: 0, isRequired: false, category: "taste" },
+            { id: "t8", name: "Thêm rau sống", price: 3000, isRequired: false, category: "extra" }
+          ]
         },
         {
           id: "ca-chien-khong-nau-thit-ba",
@@ -198,7 +206,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           category: "lau-mam",
           image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
           isAvailable: true,
-          toppings: []
+          toppings: [
+            { id: "t20", name: "Bún tươi", price: 10000, isRequired: true, category: "base" },
+            { id: "t21", name: "Thêm tôm", price: 15000, isRequired: false, category: "extra" },
+            { id: "t22", name: "Thêm cá", price: 20000, isRequired: false, category: "extra" },
+            { id: "t23", name: "Rau sống", price: 5000, isRequired: false, category: "extra" },
+            { id: "t24", name: "Ít cay", price: 0, isRequired: false, category: "taste" }
+          ]
         },
         {
           id: "lau-mam-vua",
@@ -208,7 +222,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           category: "lau-mam",
           image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
           isAvailable: true,
-          toppings: []
+          toppings: [
+            { id: "t25", name: "Bún tươi", price: 15000, isRequired: true, category: "base" },
+            { id: "t26", name: "Thêm tôm", price: 20000, isRequired: false, category: "extra" },
+            { id: "t27", name: "Thêm cá", price: 25000, isRequired: false, category: "extra" },
+            { id: "t28", name: "Rau sống", price: 5000, isRequired: false, category: "extra" }
+          ]
         },
         {
           id: "lau-mam-lon",
@@ -218,7 +237,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           category: "lau-mam",
           image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
           isAvailable: true,
-          toppings: []
+          toppings: [
+            { id: "t29", name: "Bún tươi", price: 20000, isRequired: true, category: "base" },
+            { id: "t30", name: "Thêm tôm", price: 30000, isRequired: false, category: "extra" },
+            { id: "t31", name: "Thêm cá", price: 35000, isRequired: false, category: "extra" },
+            { id: "t32", name: "Thêm bạch tuộc", price: 25000, isRequired: false, category: "extra" },
+            { id: "t33", name: "Rau sống", price: 10000, isRequired: false, category: "extra" }
+          ]
         },
         // Giải khát
         {
@@ -318,7 +343,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/products/search", async (req, res) => {
     try {
       const { q, category } = req.query;
-      let products = await storage.getProducts();
+      
+      // Use the same product data as /api/products endpoint
+      let products = [
+        // Món Canh
+        {
+          id: "canh-ca-loc-nau-bau",
+          name: "Canh Cá Lóc Nấu Bầu",
+          description: "Canh cá lóc nấu với bầu, thơm ngon đậm đà hương vị miền Tây",
+          price: 60000,
+          category: "mon-canh",
+          image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
+          isAvailable: true,
+          toppings: [
+            { id: "t1", name: "Thêm rau", price: 5000, isRequired: false, category: "extra" },
+            { id: "t2", name: "Ít cay", price: 0, isRequired: false, category: "taste" },
+            { id: "t3", name: "Thêm cơm", price: 5000, isRequired: false, category: "extra" }
+          ]
+        },
+        {
+          id: "canh-chua-ca-bop",
+          name: "Canh Chua Cá Bớp",
+          description: "Canh chua cá bớp với cà chua, thơm, bí đao",
+          price: 50000,
+          category: "mon-canh",
+          image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
+          isAvailable: true,
+          toppings: [
+            { id: "t4", name: "Thêm cơm", price: 5000, isRequired: false, category: "extra" },
+            { id: "t5", name: "Ít chua", price: 0, isRequired: false, category: "taste" }
+          ]
+        },
+        {
+          id: "kho-ca-loc-chien",
+          name: "Kho Cá Lóc Chiên",
+          description: "Cá lóc chiên kho với nước mắm đậm đà",
+          price: 60000,
+          category: "mon-chien",
+          image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
+          isAvailable: true,
+          toppings: [
+            { id: "t6", name: "Thêm cơm", price: 5000, isRequired: false, category: "extra" },
+            { id: "t7", name: "Ít mặn", price: 0, isRequired: false, category: "taste" },
+            { id: "t8", name: "Thêm rau sống", price: 3000, isRequired: false, category: "extra" }
+          ]
+        },
+        {
+          id: "lau-mam-nho",
+          name: "Lẩu Mắm (Nhỏ)",
+          description: "Lẩu mắm truyền thống size nhỏ 2-3 người",
+          price: 220000,
+          category: "lau-mam",
+          image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
+          isAvailable: true,
+          toppings: [
+            { id: "t20", name: "Bún tươi", price: 10000, isRequired: true, category: "base" },
+            { id: "t21", name: "Thêm tôm", price: 15000, isRequired: false, category: "extra" },
+            { id: "t22", name: "Thêm cá", price: 20000, isRequired: false, category: "extra" },
+            { id: "t23", name: "Rau sống", price: 5000, isRequired: false, category: "extra" },
+            { id: "t24", name: "Ít cay", price: 0, isRequired: false, category: "taste" }
+          ]
+        },
+        {
+          id: "tra-da",
+          name: "Trà Đá",
+          description: "Trà đá mát lạnh",
+          price: 6000,
+          category: "giai-khat",
+          image: "https://images.unsplash.com/photo-1571934811086-9c9b5b22c3c1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400",
+          isAvailable: true,
+          toppings: []
+        }
+      ];
 
       if (category && category !== 'all') {
         products = products.filter(p => p.category === category);
@@ -328,7 +424,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const query = String(q).toLowerCase();
         products = products.filter(p => 
           p.name.toLowerCase().includes(query) ||
-          p.description?.toLowerCase().includes(query)
+          (p.description && p.description.toLowerCase().includes(query))
         );
       }
 
