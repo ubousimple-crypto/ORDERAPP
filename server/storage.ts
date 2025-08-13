@@ -81,7 +81,11 @@ export class MemStorage implements IStorage {
       ...insertProduct, 
       id, 
       createdAt: now,
-      updatedAt: now 
+      updatedAt: now,
+      image: insertProduct.image || null,
+      description: insertProduct.description || null,
+      isAvailable: insertProduct.isAvailable ?? true,
+      toppings: insertProduct.toppings || null
     };
     this.products.set(id, product);
     return product;
@@ -95,6 +99,10 @@ export class MemStorage implements IStorage {
       ...product,
       ...updates,
       updatedAt: new Date(),
+      image: updates.image !== undefined ? updates.image : product.image,
+      description: updates.description !== undefined ? updates.description : product.description,
+      isAvailable: updates.isAvailable !== undefined ? updates.isAvailable : product.isAvailable,
+      toppings: updates.toppings !== undefined ? updates.toppings : product.toppings
     };
     this.products.set(id, updatedProduct);
     return updatedProduct;
@@ -113,6 +121,7 @@ export class MemStorage implements IStorage {
       status: "pending",
       botcakeOrderId: null,
       createdAt: new Date(),
+      orderNotes: insertOrder.orderNotes || null
     };
     this.orders.set(id, order);
     return order;
@@ -144,6 +153,8 @@ export class MemStorage implements IStorage {
       ...insertItem,
       id,
       createdAt: new Date(),
+      selectedToppings: insertItem.selectedToppings || null,
+      notes: insertItem.notes || null
     };
     this.cartItems.set(id, item);
     return item;

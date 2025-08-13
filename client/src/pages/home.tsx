@@ -68,8 +68,8 @@ export default function Home() {
   });
 
   // Get products to display
-  const products = searchData?.products || productsData?.products || [];
-  const hasError = error || productsData?.error;
+  const products = (searchData as any)?.products || (productsData as any)?.products || [];
+  const hasError = error || (productsData as any)?.error;
 
   const handleProductClick = (product: Product) => {
     if (!product.isAvailable) {
